@@ -1,334 +1,254 @@
-<!DOCTYPE html
+<!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Собаки Шукаки — підрозділ безпілотних систем</title>
-<meta name="description" content="Офіційний сайт підрозділу «Собаки Шукаки».">
+    <meta charset="UTF-8">
 
-<!-- Open Graph (Facebook, Telegram, Viber, WhatsApp) -->
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Собаки Шукаки" />
-<meta property="og:title" content="Собаки Шукаки — підрозділ безпілотних систем" />
-<meta property="og:description" content="Про підрозділ. Підтримати" />
-<meta property="og:url" content="https://sobaki-shukaki.army/" />
-<meta property="og:image" content="/og-cover.jpg" />
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-<!-- Image params -->
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+    <meta
+        name="theme-color"
+        content="#035c6b"
+    >
 
-<!-- Twitter / X -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Собаки Шукаки">
-<meta name="twitter:description" content="Підрозділ безпілотних систем.">
-<meta name="twitter:image" content="/og-image.jpg">
+    <meta
+        name="description"
+        content="Графік чергувань екіпажів"
+    >
 
-<!-- Favicon -->
-<link rel="icon" type="image/svg" href="logo-mini.svg"/>
-<link rel="apple-touch-icon" href="logo-mini.svg"/>
+    <title>
+        Графік чергувань | Собаки Шукаки
+    </title>
 
-<!-- Theme Color -->
-<meta name="theme-color" content="#060606"/>
+    <link
+        rel="stylesheet"
+        href="./style.css"
+    >
 
-<link href="style.css" rel="stylesheet"/>
-
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-
-fbq('init', '466539153213826');
-fbq('track', 'PageView');
-</script>
-<noscript>
-<img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=466539153213826&ev=PageView&noscript=1"/>
-</noscript>
-<!-- End Meta Pixel Code -->
-
+    <script
+        defer
+        src="./app.js"
+    ></script>
+<link rel="stylesheet" href="./lock.css">
+<script defer src="./lock.js"></script>
 </head>
-<body>
-<canvas aria-hidden="true" id="fx-noise"></canvas>
-<a class="skip" href="#main">Перейти до контенту</a>
 
-<header class="header" id="top">
-<div class="header__inner">
-<a aria-label="На початок" class="brand" href="#top">
-<img alt="Логотип" class="brand__logo" src="logo-mini.svg"/>
-<span class="brand__name">СОБАКИ ШУКАКИ</span>
-</a>
-<nav aria-label="Головне меню" class="nav">
-<a href="#about">Про підрозділ</a>
-<a href="#values">Цінності</a>
-<a href="https://sobaki-shukaki.army/donaty">Донати</a>
-</nav>
-</div>
+<body class="locked">
+<section id="gate" aria-labelledby="gate-title">
+<h1 id="gate-title">Графік чергувань</h1>
+<p>Введіть пароль, щоб переглянути графік.</p>
+<form id="unlock"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required maxlength="128"><button id="unlock-button" type="submit">Відкрити графік</button><p id="error" role="alert"></p></form>
+</section>
+
+<header class="header">
+
+    <div class="container header__inner">
+
+        <a
+            href="/"
+            class="brand"
+        >
+
+            <div class="brand__icon">
+                🐕
+            </div>
+
+            <div>
+
+                <h1 class="brand__title">
+                    Собаки Шукаки
+                </h1>
+
+                <div class="brand__subtitle">
+                    Графік чергувань
+                </div>
+
+            </div>
+
+        </a>
+
+        <div class="header__actions">
+
+            <button
+                id="themeToggle" aria-label="Перемкнути тему"
+                class="btn btn--ghost"
+                type="button"
+            >
+                🌙
+            </button>
+
+        </div>
+
+    </div>
+
 </header>
 
-<main id="main">
-<!-- HERO -->
-<section aria-label="Головний блок" class="hero">
-<div aria-hidden="true" class="hero__bg"></div>
-<div class="hero__inner">
-<p class="hero__kicker">Підрозділ безпілотних систем</p>
-<img alt="Собаки Шукаки" class="hero__logo" src="media/logo.png"/>
-<div aria-label="Соціальні мережі" class="socialRow socialRow--heroCenter">
-<a aria-label="Instagram" class="iconCircle" href="https://instagram.com/shukaki_sobaki" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm10 2H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3z"></path>
-<path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"></path>
-<path d="M18 6.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"></path>
-</svg>
-</a>
-<a aria-label="Facebook" class="iconCircle" href="https://www.facebook.com/sobaki.shukaki" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M13.5 22v-8h2.7l.4-3H13.5V9.1c0-.9.3-1.6 1.7-1.6h1.5V4.8c-.7-.1-1.6-.2-2.7-.2-2.7 0-4.5 1.6-4.5 4.6V11H7v3h2.5v8h4z"></path>
-</svg>
-</a>
-<a aria-label="TikTok" class="iconCircle" href="https://www.tiktok.com/@sobaki_shukaki" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.5 3c.6 2.7 2.3 4.4 5 5v3.4c-1.9.1-3.6-.5-5.1-1.6v6.8c0 4-3.2 7.2-7.2 7.2S2 20.6 2 16.6s3.2-7.2 7.2-7.2c.4 0 .8 0 1.2.1v3.8c-.4-.1-.8-.2-1.2-.2-2 0-3.5 1.6-3.5 3.5S7.3 20 9.2 20s3.5-1.6 3.5-3.5V3h3.8z"></path>
-</svg>
-</a>
-<a aria-label="Telegram" class="iconCircle" href="https://t.me/+bMUnarod-Kw3Mzdi" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M21.6 4.6 3.4 11.6c-1 .4-.9 1.8.2 2.1l4.3 1.3 1.6 5.1c.3 1 1.6 1.2 2.2.4l2.5-3 4.7 3.5c.8.6 1.9.1 2.1-.9l2.9-14.1c.2-1-.8-1.9-1.8-1.4zM9.3 14.6l8.6-7.1c.2-.2.6.1.4.3l-7.2 8.1-.3 3.2-1.4-4.5z"></path>
-</svg>
-</a>
-</div>
-</div>
-</section>
+<main class="container">
 
-<!-- ПРО ПІДРОЗДІЛ -->
-<section class="section" id="about">
-<div class="container">
-<article class="panel panel--about animate-on-scroll">
-<div class="panel__line"></div>
-<h2 class="panel__title">ПРО ПІДРОЗДІЛ</h2>
-<div class="panel__text">
-<p class="lead"><strong>Головні завдання: аеророзвідка, вогневе ураження сил та засобів противника за допомогою безпілотників.</strong></p>
-<p><strong></strong>«Собаки шукаки» - зведений підрозділ безпілотних систем у складі 66-го гарматного артилерійського дивізіону 406-ої окремої артилерійської бригади ім. генерал-хорунжого О.Алмазова. Словом, мало нам було того, що ми морські піхотинці, так ми ще і летючі артилеристи. Чому ми «Собаки шукаки», ми самі вже не пам’ятаємо, хоча версій багато. Але нам подобається. 
-Починали у 2022 році з розвідки за допомогою єдиного Мавіка, під час Херсонської офензиви. А прийшли до потужного підрозділу з різноманітними засобами розвідки, перехоплення і ураження, з якими брали і беремо участь на багатьох ділянках південного та східного фронтів. 
-Втім, засоби – то важливо, але найголовніше у нашому підрозділі – це люди. Кістяк підрозділу складають десь 50/50 митці і технарі. Хоча за ці роки вже всі так перемішалися, що і не розбереш, де перші, а де другі. А для новачків головне, для того, аби влитися в колектив – бути усвідомленим добровольцем, і не перечікувати, поки все завершиться, а діяти, та прагнути впливати на хід бойових дій. 
-А, ну і власне, собаки! Собаки, це теж важливо. І коти, і решта чотирилапих. Де б ми не були, ми їх годуємо, лікуємо, знаходимо домівки для тварин. Та і брехати не будемо, самі цими котами і собаками обростаємо все більше і більше. Але нам подобається, та і їм, здається, ми теж подобаємося. 
-Словом, ставайте частиною нашої зграї, у війську, чи поза ним, і давайте наближувати нашу Перемогу.</p>
-</div>
-<h3 class="panel__h3">МЕДІА ПРО НАС</h3>
-<div class="mediaRail">
-<div class="mediaRow" role="list">
-<a class="mediaCard" href="https://zrzutka.pl/3zcsm2" rel="noopener" role="listitem" target="_blank">
-<img alt="zrzutka.pl" src="media/zrzut.jpg"/>
-<div class="mediaCard__title">zrzutka.pl</div>
-</a>
-<a class="mediaCard" href="https://armyinform.com.ua/2025/10/23/zupynyly-shturm-na-siversk-nichni-udary-po-rosiyi-desantnyky-ryatuyut-czyvilnyh-strim/" rel="noopener" role="listitem" target="_blank">
-<img alt="АрміяInform" src="media/Inf.jpg"/>
-<div class="mediaCard__title">АрміяInform</div>
-</a>
-<a class="mediaCard" href="https://censor.net/ua/videonews/3582152/406-brygada-znyschyla-sklad-boyeprypasiv-okupantiv" rel="noopener" role="listitem" target="_blank">
-<img alt="Цензор.НЕТ" src="media/ЦензорНЕТ.jpg"/>
-<div class="mediaCard__title">Цензор.НЕТ</div>
-</a>
-</div>
-</div>
-</article>
-</div>
-</section>
+    <section class="toolbar card">
 
-<!-- НАШ КОМАНДИР -->
-<section class="section section--tightTop" id="commander">
-<div class="container">
-<article class="panel panel--commander animate-on-scroll">
-<div class="panel__line"></div>
-<h2 class="panel__title">НАШ КОМАНДИР</h2>
-<div class="commanderGrid">
-<div class="commanderGrid__photo">
-<div class="ph ph--portrait">ФОТО</div>
-</div>
-<div class="commanderGrid__text">
-<h3 class="commanderGrid__name">Михайло «Скрипаль» Савицький</h3>
-<p class="muted">Музикант, актор, а тепер і військовий. Михайло Савицький навіть на фронті не розлучається з улюбленою скрипкою, та захоплюється красою польоту розвідувальних та ударних «крил». </p>
-<p>Михайло Савицький добре відомий у Запоріжжі: грав на сцені Запорізького академічного обласного українського музично-драматичного театру імені В. Г. Магара, входив до складу музичних гуртів «Бандерштадт» і «Хорта».
-<p>
-На початку повномасштабного російського вторгнення приєднався до добровольчого формування «Азов Запоріжжя». Продовжив службу у ЗСУ — у складі підрозділу безпілотних систем «Собаки-Шукаки» 406-ї окремої артилерійської бригади.
-<p>
-«Моя мета — впливати на хід бойових дій
-Ми зробили достатньо добрих справ, щоб упевнено сказати: ми справді впливаємо на хід бойових дій і зупиняємо ворога.» © Скрипаль
-</p>
-</div>
-</div>
-<div class="commanderMore">
-<p class="muted"></p>
-</div>
-</article>
-</div>
-</section>
+        <div class="toolbar__left">
 
-<!-- ЦІННОСТІ -->
-<section class="section" id="values">
-<div class="container">
-<article class="panel panel--values animate-on-scroll">
-<div class="panel__line"></div>
-<h2 class="panel__title">ЦІННОСТІ ПІДРОЗДІЛУ</h2>
-<p class="panel__sub">Наша зброя – це дрони..</p>
-<div class="valuesList">
-<div class="valuesRow">
-<div class="valuesRow__num">01</div>
-<div class="valuesRow__body">
-<div class="valuesRow__title">Вірність Україні</div>
-<div class="valuesRow__desc">Кожен виліт, кожен злет дрона спрямований на захист рідної землі.</div>
-</div>
-</div>
-<div class="valuesRow">
-<div class="valuesRow__num">02</div>
-<div class="valuesRow__body">
-<div class="valuesRow__title">Професіоналізм</div>
-<div class="valuesRow__desc">Постійне навчання, тренування та самовдосконалення.</div>
-</div>
-</div>
-<div class="valuesRow">
-<div class="valuesRow__num">03</div>
-<div class="valuesRow__body">
-<div class="valuesRow__title">Технологічна перевага</div>
-<div class="valuesRow__desc">Ми шукаємо нові рішення, впроваджуємо інновації, адаптуємось до змін швидше за ворога.</div>
-</div>
-</div>
-<div class="valuesRow">
-<div class="valuesRow__num">04</div>
-<div class="valuesRow__body">
-<div class="valuesRow__title">Командність</div>
-<div class="valuesRow__desc">Рішення приймаються разом, відповідальність розділена між усіма, а результат — спільний.</div>
-</div>
-</div>
-</div>
-</article>
-</div>
-</section>
+            <div class="field">
 
-<!-- ДОПОМОГА -->
-<section class="section" id="donate">
-<div class="container">
-<article class="panel panel--donate animate-on-scroll animated">
-<div class="panel__line"></div>
-<h2 class="panel__title">ДОПОМОГА ПІДРОЗДІЛУ</h2>
+                <label
+                    class="field__label"
+                    for="personFilter"
+                >
+                    Співробітник
+                </label>
 
-  <!-- 1️⃣ MONOBANK -->
-  <div class="payCard">
-    <div class="payCard__title">Монобанка</div>
+                <select id="personFilter">
 
-    <a class="btn btn--primary btn--wide"
-       href="https://send.monobank.ua/jar/4g2vud36xP"
-       rel="noopener"
-       target="_blank">
-      Постійна банка
-    </a>
+                    <option value="">
+                        Усі співробітники
+                    </option>
 
-    <div class="payThanks">Дякуємо ❤️</div>
-  </div>
+                </select>
 
-  <!-- 2️⃣ КАРТКА / IBAN -->
-  <div class="payCard">
-    <div class="payCard__desc muted">
-      Картка та IBAN для переказу.
-    </div>
+            </div>
 
-    <div class="payLine">
-      <div class="payLine__k">Картка:</div>
-      <div class="payLine__v">
-        <code id="cardMain">5375 4112 0298 2067</code>
-      </div>
-      <button class="copy sm" data-copy="cardMain" type="button">
-        Copy
-      </button>
-    </div>
+        </div>
 
-    <div class="payLine">
-      <div class="payLine__k">IBAN:</div>
-      <div class="payLine__v">
-        <code id="ibanMain">UA27 322001 00000 2620 7334 6683 70</code>
-      </div>
-      <button class="copy sm" data-copy="ibanMain" type="button">
-        Copy
-      </button>
-    </div>
-  </div>
+        <div class="toolbar__right">
 
-  <!-- 3️⃣ CRYPTO -->
-  <div class="payCard">
-    <div class="payCard__title">Крипта</div>
-    <div class="payCard__desc muted">USDT</div>
+            <div class="view-switch">
 
-    <div class="payLine">
-      <div class="payLine__k">USDT TRC20:</div>
-      <div class="payLine__v">
-        <code id="usdtMain">
-          TCJjyNGFQf6fz8Rg4yBBNBPxCtodDkrj6w
-        </code>
-      </div>
-      <button class="copy sm" data-copy="usdtMain" type="button">
-        Copy
-      </button>
-    </div>
-  </div>
+                <button
+                    id="gridMode"
+                    class="view-switch__btn active"
+                    type="button"
+                >
+                    Календар
+                </button>
 
-</div>
-</div>
-</div>
-</div>
-<div class="joinSocial">
-<div class="joinSocial__title">Доєднуйтесь до нас в соціальних мережах</div>
-<div class="socialRow socialRow--big">
-<a aria-label="Instagram" class="iconCircle iconCircle--big" href="https://instagram.com/shukaki_sobaki" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm10 2H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3z"></path>
-<path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"></path>
-<path d="M18 6.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"></path>
-</svg>
-</a>
-<a aria-label="Facebook" class="iconCircle iconCircle--big" href="https://www.facebook.com/sobaki.shukaki" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M13.5 22v-8h2.7l.4-3H13.5V9.1c0-.9.3-1.6 1.7-1.6h1.5V4.8c-.7-.1-1.6-.2-2.7-.2-2.7 0-4.5 1.6-4.5 4.6V11H7v3h2.5v8h4z"></path>
-</svg>
-</a>
-<a aria-label="TikTok" class="iconCircle iconCircle--big" href="https://www.tiktok.com/@sobaki_shukaki" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.5 3c.6 2.7 2.3 4.4 5 5v3.4c-1.9.1-3.6-.5-5.1-1.6v6.8c0 4-3.2 7.2-7.2 7.2S2 20.6 2 16.6s3.2-7.2 7.2-7.2c.4 0 .8 0 1.2.1v3.8c-.4-.1-.8-.2-1.2-.2-2 0-3.5 1.6-3.5 3.5S7.3 20 9.2 20s3.5-1.6 3.5-3.5V3h3.8z"></path>
-</svg>
-</a>
-<a aria-label="Telegram" class="iconCircle iconCircle--big" href="https://t.me/+bMUnarod-Kw3Mzdi" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M21.6 4.6 3.4 11.6c-1 .4-.9 1.8.2 2.1l4.3 1.3 1.6 5.1c.3 1 1.6 1.2 2.2.4l2.5-3 4.7 3.5c.8.6 1.9.1 2.1-.9l2.9-14.1c.2-1-.8-1.9-1.8-1.4zM9.3 14.6l8.6-7.1c.2-.2.6.1.4.3l-7.2 8.1-.3 3.2-1.4-4.5z"></path>
-</svg>
-</a>
-</div>
-</div>
-</article>
-</div>
-</section>
+                <button
+                    id="listMode"
+                    class="view-switch__btn"
+                    type="button"
+                >
+                    Список
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="layout">
+
+        <section class="calendar-card card">
+
+            <div class="card__header">
+
+                <h3>
+                    Календар чергувань
+                </h3>
+
+                <span
+                    id="totalVisible"
+                    class="badge"
+                >
+                    —
+                </span>
+
+            </div>
+
+            <div
+                id="calendar"
+                class="calendar"
+            >
+            </div>
+
+        </section>
+
+        <aside
+            id="details"
+            class="details card"
+            aria-live="polite"
+        >
+
+            <div class="details-empty">
+
+                <div class="details-empty__icon">
+                    📌
+                </div>
+
+                <p>
+                    Завантаження даних...
+                </p>
+
+            </div>
+
+        </aside>
+
+    </section>
+
 </main>
 
 <footer class="footer">
-<div class="footer__inner">
-<div class="footer__brand">Собаки Шукаки</div><img alt="Логотип" class="brand__logo" src="logo-mini.svg"/>
-<div class="footer__meta">© <span id="y"></span> Усі права захищено.</div>
-</div>
+
+    <div class="container">
+
+        <p>
+            © Собаки Шукаки • Графік чергувань
+        </p>
+
+    </div>
+
 </footer>
 
-<!-- Кнопка "Вгору" -->
-<button aria-label="Нагору" class="scrollTop" id="scrollTop" type="button">
-<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="M12 4l-8 8h5v8h6v-8h5z"/>
-</svg>
-</button>
+<nav class="bottom-nav">
 
-<script src="script.js"></script>
+    <button
+        class="bottom-nav__item active"
+        data-section="calendar"
+    >
+
+        <span class="bottom-nav__icon">
+            📅
+        </span>
+
+        <span>
+            Календар
+        </span>
+
+    </button>
+
+    <button
+        class="bottom-nav__item"
+        data-section="details"
+    >
+
+        <span class="bottom-nav__icon">
+            📌
+        </span>
+
+        <span>
+            Зміна
+        </span>
+
+    </button>
+
+    <button
+        class="bottom-nav__item"
+        data-section="search"
+    >
+
+        <span class="bottom-nav__icon">
+            👤
+        </span>
+
+        <span>
+            Фільтр
+        </span>
+
+    </button>
+
+</nav>
+
 </body>
 </html>
