@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#035c6b"
+    >
+
+    <meta
+        name="description"
+        content="Графік чергувань екіпажів"
+    >
+
+    <title>
+        Графік чергувань | Собаки Шукаки
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="./style.css"
+    >
+
+    <script
+        defer
+        src="./app.js"
+    ></script>
+<link rel="stylesheet" href="./lock.css">
+<script defer src="./lock.js"></script>
+</head>
+
+<body class="locked">
+<section id="gate" aria-labelledby="gate-title">
+<h1 id="gate-title">Графік чергувань</h1>
+<p>Введіть пароль, щоб переглянути графік.</p>
+<form id="unlock"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required maxlength="128"><button id="unlock-button" type="submit">Відкрити графік</button><p id="error" role="alert"></p></form>
+</section>
+
+<header class="header">
+
+    <div class="container header__inner">
+
+        <a
+            href="/"
+            class="brand"
+        >
+
+            <div class="brand__icon">
+                🐕
+            </div>
+
+            <div>
+
+                <h1 class="brand__title">
+                    Собаки Шукаки
+                </h1>
+
+                <div class="brand__subtitle">
+                    Графік чергувань
+                </div>
+
+            </div>
+
+        </a>
+
+        <div class="header__actions">
+
+            <button
+                id="themeToggle" aria-label="Перемкнути тему"
+                class="btn btn--ghost"
+                type="button"
+            >
+                🌙
+            </button>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="container">
+
+    <section class="toolbar card">
+
+        <div class="toolbar__left">
+
+            <div class="field">
+
+                <label
+                    class="field__label"
+                    for="personFilter"
+                >
+                    Співробітник
+                </label>
+
+                <select id="personFilter">
+
+                    <option value="">
+                        Усі співробітники
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="toolbar__right">
+
+            <div class="view-switch">
+
+                <button
+                    id="gridMode"
+                    class="view-switch__btn active"
+                    type="button"
+                >
+                    Календар
+                </button>
+
+                <button
+                    id="listMode"
+                    class="view-switch__btn"
+                    type="button"
+                >
+                    Список
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="layout">
+
+        <section class="calendar-card card">
+
+            <div class="card__header">
+
+                <h3>
+                    Календар чергувань
+                </h3>
+
+                <span
+                    id="totalVisible"
+                    class="badge"
+                >
+                    —
+                </span>
+
+            </div>
+
+            <div
+                id="calendar"
+                class="calendar"
+            >
+            </div>
+
+        </section>
+
+        <aside
+            id="details"
+            class="details card"
+            aria-live="polite"
+        >
+
+            <div class="details-empty">
+
+                <div class="details-empty__icon">
+                    📌
+                </div>
+
+                <p>
+                    Завантаження даних...
+                </p>
+
+            </div>
+
+        </aside>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+
+    <div class="container">
+
+        <p>
+            © Собаки Шукаки • Графік чергувань
+        </p>
+
+    </div>
+
+</footer>
+
+<nav class="bottom-nav">
+
+    <button
+        class="bottom-nav__item active"
+        data-section="calendar"
+    >
+
+        <span class="bottom-nav__icon">
+            📅
+        </span>
+
+        <span>
+            Календар
+        </span>
+
+    </button>
+
+    <button
+        class="bottom-nav__item"
+        data-section="details"
+    >
+
+        <span class="bottom-nav__icon">
+            📌
+        </span>
+
+        <span>
+            Зміна
+        </span>
+
+    </button>
+
+    <button
+        class="bottom-nav__item"
+        data-section="search"
+    >
+
+        <span class="bottom-nav__icon">
+            👤
+        </span>
+
+        <span>
+            Фільтр
+        </span>
+
+    </button>
+
+</nav>
+
+</body>
+</html>
