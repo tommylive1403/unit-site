@@ -4,46 +4,51 @@
 
 const state = {
     selectedDay: 0,
-    mode: "calendar",
     selectedPerson: "",
+    mode: "calendar",
     theme: localStorage.getItem("theme") || "light"
 };
 
 /* =========================================================
-   DOM ELEMENTS
+   ELEMENTS
 ========================================================= */
 
 const elements = {
 
     calendar:
-        document.getElementById("calendar"),
+        document.getElementById(
+            "calendar"
+        ),
 
     details:
-        document.getElementById("details"),
+        document.getElementById(
+            "details"
+        ),
 
     personFilter:
-        document.getElementById("personFilter"),
-
-    searchInput:
-        document.getElementById("searchInput"),
-     
-    totalVisible:
-        document.getElementById("totalVisible"),
+        document.getElementById(
+            "personFilter"
+        ),
 
     themeToggle:
-        document.getElementById("themeToggle"),
+        document.getElementById(
+            "themeToggle"
+        ),
+
+    totalVisible:
+        document.getElementById(
+            "totalVisible"
+        ),
 
     gridButton:
-        document.getElementById("gridMode"),
+        document.getElementById(
+            "gridMode"
+        ),
 
     listButton:
-        document.getElementById("listMode"),
-
-    printButton:
-        document.getElementById("printBtn"),
-
-    pdfButton:
-        document.getElementById("pdfBtn")
+        document.getElementById(
+            "listMode"
+        )
 };
 
 /* =========================================================
@@ -61,7 +66,7 @@ const WEEKDAYS = [
 ];
 
 /* =========================================================
-   INIT
+   START
 ========================================================= */
 
 document.addEventListener(
@@ -70,6 +75,20 @@ document.addEventListener(
 );
 
 function init() {
+
+    if (
+        typeof days === "undefined" ||
+        !Array.isArray(days)
+    ) {
+
+        console.error(
+            "days масив не знайдено"
+        );
+
+        return;
+    }
+
+    restoreState();
 
     detectCurrentDay();
 
@@ -85,132 +104,75 @@ function init() {
 }
 
 /* =========================================================
-   CURRENT DAY
-========================================================= */
-
-function detectCurrentDay() {
-
-    const today =
-        new Intl.DateTimeFormat(
-            "uk-UA",
-            {
-                timeZone:
-                    "Europe/Kyiv",
-
-                day: "2-digit",
-
-                month: "2-digit",
-
-                year: "numeric"
-            }
-        ).format(
-            new Date()
-        );
-
-    const index =
-        days.findIndex(
-            day =>
-                day.date === today
-        );
-
-    if (index >= 0) {
-        state.selectedDay = index;
-    }
-}
-
-/* =========================================================
    EVENTS
 ========================================================= */
 
 function bindEvents() {
 
-    elements.gridButton?.addEventListener(
-        "click",
-        () => {
+    elements.personFilter
+        ?.addEventListener(
+            "change",
+            handlePersonChange
+        );
 
-            state.mode =
-                "calendar";
+    elements.gridButton
+        ?.addEventListener(
+            "click",
+            enableGridMode
+        );
 
-            updateViewButtons();
+    elements.listButton
+        ?.addEventListener(
+            "click",
+            enableListMode
+        );
 
-            renderCalendar();
-        }
-    );
-
-    elements.listButton?.addEventListener(
-        "click",
-        () => {
-
-            state.mode =
-                "list";
-
-            updateViewButtons();
-
-            renderCalendar();
-        }
-    );
-
-    elements.personFilter?.addEventListener(
-        "change",
-        () => {
-
-            state.selectedPerson =
-                elements.personFilter.value;
-
-            state.selectedDay = 0;
-
-            render();
-        }
-    );
-
-    elements.searchInput?.addEventListener(
-        "input",
-        () => {
-
-            state.selectedDay = 0;
-
-            render();
-        }
-    );
-
-    elements.themeToggle?.addEventListener(
-        "click",
-        toggleTheme
-    );
-
-    elements.printButton?.addEventListener(
-        "click",
-        () => window.print()
-    );
-
-    elements.pdfButton?.addEventListener(
-        "click",
-        exportPdf
-    );
+    elements.themeToggle
+        ?.addEventListener(
+            "click",
+            toggleTheme
+        );
 
     bindBottomNavigation();
+}
+
+function handlePersonChange() {
+
+    state.selectedPerson =
+        elements.personFilter.value;
+
+    state.selectedDay = 0;
+
+    saveState();
+
+    render();
+}
+
+function enableGridMode() {
+
+    state.mode = "calendar";
+
+    saveState();
+
+    updateViewButtons();
+
+    renderCalendar();
+}
+
+function enableListMode() {
+
+    state.mode = "list";
+
+    saveState();
+
+    updateViewButtons();
+
+    renderCalendar();
 }
 
 /* =========================================================
    THEME
 ========================================================= */
-
-function applyTheme() {
-
-    document.body.classList.toggle(
-        "dark",
-        state.theme === "dark"
-    );
-
-    if (!elements.themeToggle) {
-        return;
-    }
-
-    elements.themeToggle.textContent =
-        state.theme === "dark"
-            ? "☀️"
-            : "🌙";
-}
 
 function toggleTheme() {
 
@@ -227,56 +189,114 @@ function toggleTheme() {
     applyTheme();
 }
 
+function applyTheme() {
+
+    document.body.classList.toggle(
+        "dark",
+        state.theme === "dark"
+    );
+
+    if (
+        elements.themeToggle
+    ) {
+
+        elements.themeToggle.textContent =
+            state.theme === "dark"
+                ? "☀️"
+                : "🌙";
+    }
+}
+
 /* =========================================================
-   FILTERS
+   STORAGE
 ========================================================= */
 
-function getSearchValue() {
+function saveState() {
 
-    return elements.searchInput
-        ?.value
-        ?.trim()
-        ?.toLowerCase() || "";
+    localStorage.setItem(
+        "schedule-mode",
+        state.mode
+    );
+
+    localStorage.setItem(
+        "schedule-person",
+        state.selectedPerson
+    );
 }
 
-function getVisibleDays() {
+function restoreState() {
 
-    const search =
-        getSearchValue();
-
-    return days.filter(day => {
-
-        const personMatch =
-            !state.selectedPerson ||
-            day.team.includes(
-                state.selectedPerson
-            );
-
-        const searchMatch =
-            !search ||
-            day.team.some(person =>
-                person
-                    .toLowerCase()
-                    .includes(search)
-            ) ||
-            day.duty
-                .toLowerCase()
-                .includes(search);
-
-        return (
-            personMatch &&
-            searchMatch
+    const savedMode =
+        localStorage.getItem(
+            "schedule-mode"
         );
-    });
+
+    const savedPerson =
+        localStorage.getItem(
+            "schedule-person"
+        );
+
+    if (
+        savedMode === "calendar" ||
+        savedMode === "list"
+    ) {
+
+        state.mode =
+            savedMode;
+    }
+
+    if (savedPerson) {
+
+        state.selectedPerson =
+            savedPerson;
+    }
 }
 
 /* =========================================================
-   PEOPLE FILTER
+   CURRENT DAY
+========================================================= */
+
+function detectCurrentDay() {
+
+    const today =
+        new Intl.DateTimeFormat(
+            "uk-UA",
+            {
+                timeZone:
+                    "Europe/Kyiv",
+
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            }
+        ).format(
+            new Date()
+        );
+
+    const currentIndex =
+        days.findIndex(
+            day =>
+                day.date === today
+        );
+
+    if (
+        currentIndex >= 0
+    ) {
+
+        state.selectedDay =
+            currentIndex;
+    }
+}
+
+/* =========================================================
+   FILTER
 ========================================================= */
 
 function fillPeopleFilter() {
 
-    if (!elements.personFilter) {
+    if (
+        !elements.personFilter
+    ) {
         return;
     }
 
@@ -286,7 +306,8 @@ function fillPeopleFilter() {
                 day => day.team
             )
         )
-    ].sort(
+    ]
+    .sort(
         (a, b) =>
             a.localeCompare(
                 b,
@@ -294,81 +315,56 @@ function fillPeopleFilter() {
             )
     );
 
-    people.forEach(person => {
+    people.forEach(
+        person => {
 
-        const option =
-            document.createElement(
-                "option"
-            );
+            const option =
+                document.createElement(
+                    "option"
+                );
 
-        option.value =
-            person;
+            option.value =
+                person;
 
-        option.textContent =
-            person;
+            option.textContent =
+                person;
 
-        elements.personFilter.appendChild(
-            option
-        );
-    });
-}
+            if (
+                state.selectedPerson ===
+                person
+            ) {
 
-/* =========================================================
-   VIEW MODE
-========================================================= */
-
-function updateViewButtons() {
-
-    elements.gridButton?.classList.toggle(
-        "active",
-        state.mode === "calendar"
-    );
-
-    elements.listButton?.classList.toggle(
-        "active",
-        state.mode === "list"
-    );
-}
-
-/* =========================================================
-   PDF EXPORT
-========================================================= */
-
-function exportPdf() {
-
-    if (
-        typeof html2pdf ===
-        "undefined"
-    ) {
-
-        alert(
-            "Для PDF експорту потрібно підключити html2pdf.js"
-        );
-
-        return;
-    }
-
-    html2pdf()
-        .set({
-            margin: 10,
-            filename:
-                "grafik-cherguvan.pdf",
-            image: {
-                type: "jpeg",
-                quality: 0.98
-            },
-            html2canvas: {
-                scale: 2
-            },
-            jsPDF: {
-                unit: "mm",
-                format: "a4",
-                orientation: "portrait"
+                option.selected =
+                    true;
             }
-        })
-        .from(document.body)
-        .save();
+
+            elements.personFilter
+                .appendChild(
+                    option
+                );
+        }
+    );
 }
+
+/* =========================================================
+   DATA
+========================================================= */
+
+function getVisibleDays() {
+
+    return days.filter(
+        day => {
+
+            return (
+                !state.selectedPerson ||
+                day.team.includes(
+                    state.selectedPerson
+                )
+            );
+        }
+    );
+}
+
 /* =========================================================
    MAIN RENDER
 ========================================================= */
@@ -377,11 +373,8 @@ function render() {
 
     renderCalendar();
 
-    renderStats();
-
     showDetails();
 }
-
 /* =========================================================
    CALENDAR RENDER
 ========================================================= */
@@ -458,11 +451,20 @@ function renderGrid(
                 today;
 
             html += `
+
                 <button
                     class="
                         day
-                        ${selected ? "selected" : ""}
-                        ${isToday ? "today" : ""}
+                        ${
+                            selected
+                                ? "selected"
+                                : ""
+                        }
+                        ${
+                            isToday
+                                ? "today"
+                                : ""
+                        }
                     "
                     data-index="${index}"
                 >
@@ -480,6 +482,7 @@ function renderGrid(
                     </div>
 
                 </button>
+
             `;
         }
     );
@@ -493,7 +496,7 @@ function renderGrid(
 }
 
 /* =========================================================
-   DAY BUTTONS
+   DAY EVENTS
 ========================================================= */
 
 function bindDayButtons() {
@@ -531,6 +534,7 @@ function renderList(
 ) {
 
     elements.calendar.innerHTML = `
+
         <div class="list-view">
 
             ${visibleDays
@@ -545,6 +549,7 @@ function renderList(
                             index;
 
                         return `
+
                             <button
                                 class="
                                     list-item
@@ -570,19 +575,21 @@ function renderList(
                                 </div>
 
                             </button>
+
                         `;
                     }
                 )
                 .join("")}
 
         </div>
+
     `;
 
     bindListButtons();
 }
 
 /* =========================================================
-   LIST BUTTONS
+   LIST EVENTS
 ========================================================= */
 
 function bindListButtons() {
@@ -629,11 +636,7 @@ function updateCounter(
         visibleDays.length;
 
     elements.totalVisible.textContent =
-        `${count} ${
-            getDaysWord(
-                count
-            )
-        }`;
+        `${count} ${getDaysWord(count)}`;
 }
 
 /* =========================================================
@@ -707,6 +710,7 @@ function showDetails() {
     if (!visibleDays.length) {
 
         elements.details.innerHTML = `
+
             <div class="details-empty">
 
                 <div class="details-empty__icon">
@@ -714,10 +718,11 @@ function showDetails() {
                 </div>
 
                 <p>
-                    Дані не знайдено
+                    Дані відсутні
                 </p>
 
             </div>
+
         `;
 
         return;
@@ -726,9 +731,7 @@ function showDetails() {
     const day =
         visibleDays[
             state.selectedDay
-        ];
-
-    if (!day) return;
+        ] || visibleDays[0];
 
     elements.details.innerHTML = `
 
@@ -749,12 +752,10 @@ function showDetails() {
             <div class="details-section">
 
                 <span class="details-label">
-                    СКЛАД ЗМІНИ
+                    Склад зміни
                 </span>
 
-                ${renderCrew(
-                    day.team
-                )}
+                ${renderCrew(day.team)}
 
             </div>
 
@@ -762,15 +763,11 @@ function showDetails() {
 
                 <div class="duty-box">
 
-                    <div
-                        class="duty-box__title"
-                    >
+                    <div class="duty-box__title">
                         Черговий на добу
                     </div>
 
-                    <div
-                        class="duty-box__person"
-                    >
+                    <div class="duty-box__person">
                         ${day.duty}
                     </div>
 
@@ -779,72 +776,39 @@ function showDetails() {
             </div>
 
         </div>
+
     `;
 }
 
 /* =========================================================
-   CREW LIST
+   CREW
 ========================================================= */
 
-function renderCrew(
-    team
-) {
+function renderCrew(team) {
 
     return team
         .map(
-            member => {
+            member => `
 
-                return `
+                <div class="member">
 
-                    <div class="member">
-
-                        <div class="avatar">
-                            ${
-                                member.charAt(
-                                    0
-                                )
-                            }
-                        </div>
-
-                        <div class="member-name">
-                            ${member}
-                        </div>
-
+                    <div class="avatar">
+                        ${member.charAt(0)}
                     </div>
 
-                `;
-            }
+                    <div class="member-name">
+                        ${member}
+                    </div>
+
+                </div>
+
+            `
         )
         .join("");
 }
 
 /* =========================================================
-   TOP PERFORMER
-========================================================= */
-
-function getTopPerson() {
-
-    const stats =
-        buildStats();
-
-    const sorted =
-        Object.entries(
-            stats
-        ).sort(
-            (
-                a,
-                b
-            ) =>
-                b[1].duties -
-                a[1].duties
-        );
-
-    return sorted[0]
-        ? sorted[0][0]
-        : null;
-}
-/* =========================================================
-   BOTTOM NAVIGATION
+   MOBILE NAVIGATION
 ========================================================= */
 
 function bindBottomNavigation() {
@@ -887,7 +851,7 @@ function scrollToSection(
     section
 ) {
 
-    const targets = {
+    const sections = {
 
         calendar:
             document.querySelector(
@@ -899,11 +863,6 @@ function scrollToSection(
                 "details"
             ),
 
-        stats:
-            document.getElementById(
-                "statisticsSection"
-            ),
-
         search:
             document.querySelector(
                 ".toolbar"
@@ -911,7 +870,7 @@ function scrollToSection(
     };
 
     const target =
-        targets[section];
+        sections[section];
 
     if (!target) {
         return;
@@ -924,123 +883,26 @@ function scrollToSection(
 }
 
 /* =========================================================
-   LOCAL STORAGE
+   VIEW BUTTONS
 ========================================================= */
 
-function savePreferences() {
+function updateViewButtons() {
 
-    localStorage.setItem(
-        "schedule-mode",
-        state.mode
-    );
-
-    localStorage.setItem(
-        "schedule-person",
-        state.selectedPerson || ""
-    );
-}
-
-function restorePreferences() {
-
-    const savedMode =
-        localStorage.getItem(
-            "schedule-mode"
+    elements.gridButton
+        ?.classList.toggle(
+            "active",
+            state.mode === "calendar"
         );
 
-    const savedPerson =
-        localStorage.getItem(
-            "schedule-person"
+    elements.listButton
+        ?.classList.toggle(
+            "active",
+            state.mode === "list"
         );
-
-    if (
-        savedMode ===
-            "calendar" ||
-        savedMode === "list"
-    ) {
-
-        state.mode =
-            savedMode;
-    }
-
-    if (savedPerson) {
-
-        state.selectedPerson =
-            savedPerson;
-    }
-}
-
-function restoreFilterValue() {
-
-    if (
-        !elements.personFilter
-    ) {
-        return;
-    }
-
-    elements.personFilter.value =
-        state.selectedPerson;
 }
 
 /* =========================================================
-   OVERRIDE EVENT LISTENERS
-========================================================= */
-
-function bindStorageEvents() {
-
-    elements.personFilter?.addEventListener(
-        "change",
-        () => {
-
-            savePreferences();
-        }
-    );
-
-    elements.gridButton?.addEventListener(
-        "click",
-        savePreferences
-    );
-
-    elements.listButton?.addEventListener(
-        "click",
-        savePreferences
-    );
-}
-
-/* =========================================================
-   SEARCH UTILS
-========================================================= */
-
-function resetFilters() {
-
-    state.selectedPerson = "";
-
-    if (
-        elements.personFilter
-    ) {
-        elements.personFilter.value =
-            "";
-    }
-
-    if (
-        elements.searchInput
-    ) {
-        elements.searchInput.value =
-            "";
-    }
-
-    render();
-}
-
-function hasResults() {
-
-    return (
-        getVisibleDays()
-            .length > 0
-    );
-}
-
-/* =========================================================
-   SAFE ARRAY ACCESS
+   HELPERS
 ========================================================= */
 
 function getSelectedDay() {
@@ -1048,143 +910,29 @@ function getSelectedDay() {
     const visibleDays =
         getVisibleDays();
 
-    if (
-        !visibleDays.length
-    ) {
+    if (!visibleDays.length) {
         return null;
     }
 
     return (
         visibleDays[
             state.selectedDay
-        ] || visibleDays[0]
+        ] ||
+        visibleDays[0]
     );
 }
-
-/* =========================================================
-   SCROLL TO CURRENT DAY
-========================================================= */
-
-function scrollToCurrentDay() {
-
-    requestAnimationFrame(
-        () => {
-
-            const current =
-                document.querySelector(
-                    ".day.today"
-                );
-
-            if (!current) {
-                return;
-            }
-
-            current.scrollIntoView({
-                block: "nearest",
-                inline: "center"
-            });
-        }
-    );
-}
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-function renderEmptyCalendar() {
-
-    elements.calendar.innerHTML = `
-        <div class="details-empty">
-
-            <div class="details-empty__icon">
-                🔍
-            </div>
-
-            <p>
-                За вашим запитом
-                нічого не знайдено
-            </p>
-
-        </div>
-    `;
-}
-
-/* =========================================================
-   APP VALIDATION
-========================================================= */
 
 function validateData() {
 
-    if (
-        typeof days ===
-            "undefined" ||
-        !Array.isArray(days)
-    ) {
-
-        console.error(
-            "data.js не містить масив days"
-        );
-
-        return false;
-    }
-
-    return true;
+    return (
+        typeof days !==
+            "undefined" &&
+        Array.isArray(days)
+    );
 }
 
 /* =========================================================
-   RELOAD RENDER
-========================================================= */
-
-function rerender() {
-
-    if (!validateData()) {
-        return;
-    }
-
-    render();
-}
-
-/* =========================================================
-   APPLICATION BOOTSTRAP
-========================================================= */
-
-(function bootstrap() {
-
-    const originalInit =
-        init;
-
-    init = function () {
-
-        if (
-            !validateData()
-        ) {
-            return;
-        }
-
-        restorePreferences();
-
-        detectCurrentDay();
-
-        fillPeopleFilter();
-
-        restoreFilterValue();
-
-        applyTheme();
-
-        bindEvents();
-
-        bindStorageEvents();
-
-        updateViewButtons();
-
-        render();
-
-        scrollToCurrentDay();
-    };
-})();
-
-/* =========================================================
-   KEYBOARD SHORTCUTS
+   KEYBOARD
 ========================================================= */
 
 document.addEventListener(
@@ -1192,41 +940,57 @@ document.addEventListener(
     event => {
 
         if (
-            event.ctrlKey &&
-            event.key === "f"
+            event.key ===
+            "Escape"
         ) {
 
-            event.preventDefault();
+            state.selectedPerson =
+                "";
 
-            elements.searchInput?.focus();
-        }
+            if (
+                elements.personFilter
+            ) {
 
-        if (
-            event.key === "Escape"
-        ) {
+                elements.personFilter.value =
+                    "";
+            }
 
-            resetFilters();
+            render();
         }
     }
 );
 
 /* =========================================================
-   WINDOW RESIZE
+   FINISH
 ========================================================= */
 
 window.addEventListener(
-    "resize",
+    "load",
     () => {
 
         if (
-            state.mode ===
-            "calendar"
+            !validateData()
         ) {
+
+            console.error(
+                "Помилка: data.js не завантажений"
+            );
+
             return;
         }
+
+        const visibleDays =
+            getVisibleDays();
+
+        if (
+            visibleDays.length &&
+            state.selectedDay >=
+                visibleDays.length
+        ) {
+
+            state.selectedDay = 0;
+        }
+
+        showDetails();
     }
 );
-
-/* =========================================================
-   END OF FILE
-========================================================= */
