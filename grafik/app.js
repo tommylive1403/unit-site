@@ -486,22 +486,28 @@ function renderGrid(
                     data-index="${index}"
                 >
 
-                    <span class="day-number">
-                        ${parseDate(day.date)}
-                    </span>
+                    <button
+    class="
+        day
+        ${selected ? "selected" : ""}
+        ${isToday ? "today" : ""}
+    "
+    data-index="${index}"
+>
 
-                    <span class="day-duty">
-                        ${day.duty}
-                    </span>
+    <span class="day-number">
+        ${parseDate(day.date)}
+    </span>
 
-                    <div class="day-members">
-                        ${day.team.join(", ")}
-                    </div>
+    <div class="day-team">
+        ${day.team.join(" • ")}
+    </div>
 
-                </button>
-            `;
-        }
-    );
+    <span class="day-duty">
+        ${day.duty}
+    </span>
+
+</button>
 
     html += `</div>`;
 
