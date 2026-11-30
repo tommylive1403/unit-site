@@ -82,6 +82,12 @@ function init() {
     updateViewButtons();
 
     render();
+
+    requestAnimationFrame(() => {
+
+    showDetails();
+
+});
 }
 
 /* =========================================================
@@ -380,7 +386,17 @@ function render() {
 
     renderCalendar();
 
-    renderStats();
+    const visibleDays =
+        getVisibleDays();
+
+    if (
+        visibleDays.length &&
+        state.selectedDay >=
+            visibleDays.length
+    ) {
+
+        state.selectedDay = 0;
+    }
 
     showDetails();
 }
