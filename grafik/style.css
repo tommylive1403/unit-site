@@ -552,9 +552,20 @@ select{
 
     min-height:140px;
 
-    padding:14px;
+    padding:20px 24px;
 
-    border-radius:18px;
+    display:grid;
+
+    grid-template-columns:
+        120px
+        1fr
+        auto;
+
+    align-items:center;
+
+    gap:20px;
+
+    border-radius:24px;
 
     background:
         var(--surface);
@@ -563,14 +574,23 @@ select{
         1px solid
         var(--border);
 
-    color:inherit;
-
     text-align:left;
 
     transition:
         transform .25s ease,
         box-shadow .25s ease,
         border-color .25s ease;
+}
+
+.day-team{
+
+    text-align:center;
+
+    font-size:20px;
+
+    font-weight:600;
+
+    line-height:1.4;
 }
 
 .day:hover{
@@ -634,31 +654,32 @@ select{
 
 .day-number{
 
-    display:block;
+    margin:0;
 
-    font-size:22px;
+    font-size:52px;
 
     font-weight:700;
-
-    margin-bottom:12px;
 }
 
 .day-duty{
 
-    display:inline-flex;
-
-    align-items:center;
-
-    padding:6px 10px;
+    padding:12px 24px;
 
     border-radius:999px;
 
-    font-size:12px;
+    font-size:18px;
 
     font-weight:700;
 
+    white-space:nowrap;
+
     background:
-        var(--success-bg);
+        rgba(
+            255,
+            255,
+            255,
+            .16
+        );
 }
 
 .day.selected .day-duty{
@@ -672,17 +693,6 @@ select{
         );
 
     color:#fff;
-}
-
-.day-members{
-
-    margin-top:12px;
-
-    font-size:12px;
-
-    line-height:1.45;
-
-    opacity:.9;
 }
 
 /* =========================================================
@@ -1196,7 +1206,6 @@ select:focus-visible{
     }
 
     .field{
-
         width:100%;
     }
 
@@ -1250,39 +1259,66 @@ select:focus-visible{
 
     .day{
 
-        min-height:76px;
+        display:grid;
 
-        padding:10px;
+        grid-template-columns:
+            70px
+            1fr;
 
-        border-radius:14px;
-
-        display:flex;
+        grid-template-areas:
+            "date duty"
+            "team team";
 
         align-items:center;
 
-        gap:12px;
+        gap:10px;
+
+        min-height:auto;
+
+        padding:12px 14px;
+
+        border-radius:14px;
     }
 
     .day-number{
 
+        grid-area:date;
+
         margin:0;
 
-        min-width:60px;
+        min-width:auto;
 
-        font-size:16px;
+        font-size:26px;
+
+        font-weight:700;
+    }
+
+    .day-team{
+
+        grid-area:team;
+
+        text-align:left;
+
+        font-size:14px;
+
+        font-weight:600;
+
+        line-height:1.4;
     }
 
     .day-duty{
 
-        margin-left:auto;
+        grid-area:duty;
 
-        font-size:10px;
+        justify-self:end;
 
-        padding:4px 8px;
-    }
+        margin:0;
 
-    .day-members{
-        display:none;
+        font-size:11px;
+
+        padding:5px 10px;
+
+        white-space:nowrap;
     }
 
     /* =====================
@@ -1402,40 +1438,6 @@ select:focus-visible{
 
     .footer{
         display:none;
-    }
-}
-
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
-
-@media (max-width:480px){
-
-    .card__header{
-
-        padding:16px;
-    }
-
-    .card__header h3{
-
-        font-size:16px;
-    }
-
-    .badge{
-
-        font-size:11px;
-
-        padding:6px 10px;
-    }
-
-    .bottom-nav__icon{
-
-        font-size:18px;
-    }
-
-    .bottom-nav__item{
-
-        font-size:10px;
     }
 }
 
