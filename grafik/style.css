@@ -451,7 +451,7 @@ body{
 
 .toolbar{
 
-    margin-top:24px;
+    margin-top:12px;
 
     padding:20px;
 
@@ -839,16 +839,13 @@ select{
 
 .details-header{
 
-    padding:24px;
-
     background:
         linear-gradient(
             135deg,
-            #0078ff,
-            #0056c4
+            #0b84ff,
+            #0058c7,
+            #003b88
         );
-
-    color:#fff;
 }
 
 .details-header h3{
@@ -1144,14 +1141,23 @@ select{
     background:
         linear-gradient(
             135deg,
-            #0078ff,
-            #0058c9
+            #0a84ff,
+            #0066ee
         );
 
     color:#fff;
 
     border-color:
         transparent;
+
+    box-shadow:
+        0 16px 35px
+        rgba(
+            0,
+            120,
+            255,
+            .35
+        );
 }
 
 .day.today{
