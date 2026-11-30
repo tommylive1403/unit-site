@@ -469,14 +469,13 @@ function renderGrid(
         ) => {
 
             const selected =
-                state.selectedDay ===
-                index;
+                state.selectedDay === index;
 
             const isToday =
-                day.date ===
-                today;
+                day.date === today;
 
             html += `
+
                 <button
                     class="
                         day
@@ -486,28 +485,23 @@ function renderGrid(
                     data-index="${index}"
                 >
 
-                    <button
-    class="
-        day
-        ${selected ? "selected" : ""}
-        ${isToday ? "today" : ""}
-    "
-    data-index="${index}"
->
+                    <span class="day-number">
+                        ${parseDate(day.date)}
+                    </span>
 
-    <span class="day-number">
-        ${parseDate(day.date)}
-    </span>
+                    <div class="day-team">
+                        ${day.team.join(" • ")}
+                    </div>
 
-    <div class="day-team">
-        ${day.team.join(" • ")}
-    </div>
+                    <span class="day-duty">
+                        ${day.duty}
+                    </span>
 
-    <span class="day-duty">
-        ${day.duty}
-    </span>
+                </button>
 
-</button>
+            `;
+        }
+    );
 
     html += `</div>`;
 
