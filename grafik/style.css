@@ -80,3 +80,15 @@ html{scroll-padding-top:64px}body:not(.locked){padding-bottom:calc(64px + env(sa
   .schedule-layout .day-team { font-size: 16px; }
   .schedule-layout .day-duty { font-size: 15px; }
 }
+.brand__icon {
+    background: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.brand__icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
