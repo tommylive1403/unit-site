@@ -1,12 +1,32 @@
+/* Scoped to the existing password gate. */
 body.locked > :not(#gate):not(script){display:none!important}
-body.locked{margin:0;background:#f4f6f3;color:#193c30;font:1rem/1.5 system-ui,sans-serif;padding:0;min-height:100vh}
 #gate{display:none}
-body.locked #gate{display:block;width:min(92vw,28rem);margin:clamp(3rem,15vh,9rem) auto;background:white;border:1px solid #dce5dc;border-radius:16px;padding:clamp(1.3rem,5vw,2.3rem)}
-#gate h1{margin:0 0 1rem;line-height:1.2;letter-spacing:-.04em;font-size:1.8rem}
-#gate p{margin:0 0 1rem} #gate label{display:block}
-#gate input,#gate button{font:inherit;border-radius:8px;width:100%;padding:.65rem .8rem}
-#gate input{border:1px solid #84998d;margin:.3rem 0 1rem;color:#193c30;background:white}
-#gate button{background:#134638;color:white;border:0;cursor:pointer}
-#gate button:disabled{opacity:.6;cursor:wait}
-#gate #error{color:#a22b22;margin:.8rem 0 0}
+body.locked{margin:0;padding:24px;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--gate-bg);color:var(--gate-text);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color-scheme:var(--gate-scheme);}
+body.locked #gate{display:block;width:min(100%,440px);margin:0;background:var(--gate-panel);border:1px solid var(--gate-border);border-radius:var(--gate-radius);padding:clamp(22px,5vw,36px);text-align:center;box-shadow:var(--gate-shadow);}
+#gate,#gate *{box-sizing:border-box}
+#gate .gate-icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 20px;color:var(--gate-accent);background:var(--gate-icon-bg);border-radius:var(--gate-icon-radius);}
+#gate .gate-icon svg{width:36px;height:36px}
+#gate h1{font-size:clamp(25px,6vw,32px);font-weight:750;letter-spacing:-.035em;line-height:1.2;margin:0 0 12px;color:var(--gate-text)}
+#gate .gate-subtitle{font-size:15px;color:var(--gate-muted);line-height:1.45;margin:0 0 26px}
+#gate .gate-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gate .gate-field{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+#gate input{min-width:0;flex:1;width:100%;height:54px;background:var(--gate-input);color:var(--gate-text);border:1px solid var(--gate-field-border);border-radius:var(--gate-input-radius);padding:0 18px;font:inherit;outline:none}
+#gate input::placeholder{color:var(--gate-muted);opacity:1}
+#gate input:focus{border-color:var(--gate-accent);box-shadow:0 0 0 3px var(--gate-focus)}
+#gate button{font:inherit;cursor:pointer}
+#gate #toggle-password{flex:0 0 44px;display:grid;place-items:center;height:48px;border:0;background:transparent;color:var(--gate-muted);border-radius:10px;padding:0}
+#gate #toggle-password svg{width:25px;height:25px}
+#gate .eye-slash{display:none}
+#gate #toggle-password[aria-pressed="true"] .eye-slash{display:block}
+#gate #unlock-button{width:100%;min-height:58px;padding:12px 16px;border:0;border-radius:var(--gate-button-radius);background:var(--gate-button);color:var(--gate-button-text);font-size:17px;font-weight:700;transition:background .18s ease;}
+#gate #unlock-button:hover{background:var(--gate-hover)}
+#gate button:focus-visible{outline:2px solid var(--gate-accent);outline-offset:3px}
+#gate #unlock-button:disabled{opacity:.6;cursor:wait}
+#gate #error{color:var(--gate-error);font-size:13px;margin:14px 0 0;overflow-wrap:anywhere}
 #gate #error:empty{display:none}
+@media(max-width:480px){body.locked{padding:16px}#gate .gate-field{gap:4px}#gate input{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){#gate *{transition:none!important}}
+
+#gate .theme-picker{margin-top:16px;justify-content:center;font-size:12px;color:var(--gate-muted)}
+#gate .theme-picker select{max-width:180px}
+@media(max-width:768px){body.locked #gate{padding:22px 18px}#gate .gate-icon{width:48px;height:48px;margin-bottom:12px}#gate .gate-icon svg{width:28px;height:28px}#gate .gate-subtitle{margin-bottom:18px}#gate .gate-field{margin-bottom:12px}#gate input{height:46px}#gate #unlock-button{min-height:48px}#gate h1{margin-bottom:8px}}

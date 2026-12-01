@@ -51,6 +51,12 @@ const elements = {
    CONSTANTS
 ========================================================= */
 
+const mobileViewport = window.matchMedia("(max-width: 768px)");
+
+function effectiveViewMode() {
+    return mobileViewport.matches ? "calendar" : state.mode;
+}
+
 const WEEKDAYS = [
     "Пн",
     "Вт",
@@ -132,6 +138,8 @@ function bindEvents() {
         "click",
         () => {
 
+            if (mobileViewport.matches) return;
+
             state.mode =
                 "calendar";
 
@@ -144,6 +152,8 @@ function bindEvents() {
     elements.listButton?.addEventListener(
         "click",
         () => {
+
+            if (mobileViewport.matches) return;
 
             state.mode =
                 "list";
@@ -199,25 +209,7 @@ function bindEvents() {
    THEME
 ========================================================= */
 
-function applyTheme() {
-
-    document.body.classList.remove(
-        "dark",
-        "light"
-    );
-
-    document.body.classList.add(
-        state.theme
-    );
-
-    if (elements.themeToggle) {
-
-        elements.themeToggle.textContent =
-            state.theme === "dark"
-                ? "☀️"
-                : "🌙";
-    }
-}
+function applyTheme() { /* Shared theme.js controls both views. */ }
 
 function toggleTheme() {
 
@@ -325,15 +317,17 @@ function fillPeopleFilter() {
 ========================================================= */
 
 function updateViewButtons() {
+    elements.gridButton?.setAttribute("aria-pressed", String(effectiveViewMode() === "calendar"));
+    elements.listButton?.setAttribute("aria-pressed", String(effectiveViewMode() === "list"));
 
     elements.gridButton?.classList.toggle(
         "active",
-        state.mode === "calendar"
+        effectiveViewMode() === "calendar"
     );
 
     elements.listButton?.classList.toggle(
         "active",
-        state.mode === "list"
+        effectiveViewMode() === "list"
     );
 }
 
@@ -420,7 +414,7 @@ function renderCalendar() {
     }
 
     if (
-        state.mode === "list"
+        effectiveViewMode() === "list"
     ) {
 
         renderList(
@@ -1083,6 +1077,7 @@ function getSelectedDay() {
 ========================================================= */
 
 function scrollToCurrentDay() {
+    if (window.matchMedia("(max-width: 768px)").matches) return;
 
     requestAnimationFrame(
         () => {
@@ -1231,18 +1226,12 @@ document.addEventListener(
    WINDOW RESIZE
 ========================================================= */
 
-window.addEventListener(
-    "resize",
-    () => {
-
-        if (
-            state.mode ===
-            "calendar"
-        ) {
-            return;
-        }
-    }
-);
+mobileViewport.addEventListener("change", () => {
+    // Do not render the schedule before password unlock.
+    if (document.body.classList.contains("locked")) return;
+    updateViewButtons();
+    renderCalendar();
+});
 
 /* =========================================================
    END OF FILE

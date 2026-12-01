@@ -24,7 +24,19 @@ form.addEventListener('submit', async event => {
     days = parsed;
     init();
     field.value = '';
+    field.type = 'password';
+    visibilityButton?.setAttribute('aria-pressed', 'false');
+    visibilityButton?.setAttribute('aria-label', 'Показати пароль');
     document.body.classList.remove('locked');
   } catch (err) { errorBox.textContent = err.message || 'Не вдалося відкрити графік.'; }
   finally { submitButton.disabled = false; }
+});
+
+// Presentation only: toggle password visibility.
+const visibilityButton = document.getElementById('toggle-password');
+visibilityButton?.addEventListener('click', () => {
+  const show = field.type === 'password';
+  field.type = show ? 'text' : 'password';
+  visibilityButton.setAttribute('aria-pressed', String(show));
+  visibilityButton.setAttribute('aria-label', show ? 'Приховати пароль' : 'Показати пароль');
 });
