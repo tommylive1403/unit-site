@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /grafik
+Sitemap: https://sobaki-shukaki.army/sitemap.xml

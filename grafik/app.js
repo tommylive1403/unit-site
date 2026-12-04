@@ -1,4 +1,33 @@
 let days = [];
+let allDays = [];
+const monthSelect = document.getElementById("monthFilter");
+const monthKey = date => date.split(".").slice(1).reverse().join("-");
+const dateKey = date => date.split(".").reverse().join("-");
+const kpFor = day => Array.isArray(day.kp) ? day.kp : [];
+const escapeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kpText = day => kpFor(day).map(escapeText).join(", ") || "—";
+function monthLabel(key) {
+    const [y,m] = key.split("-").map(Number);
+    return new Intl.DateTimeFormat("uk-UA", {month:"long", year:"numeric", timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,1)));
+}
+function initMonths() {
+    allDays = [...days].sort((a,b)=>dateKey(a.date).localeCompare(dateKey(b.date)));
+    const keys = [...new Set(allDays.map(d=>monthKey(d.date)))];
+    monthSelect.replaceChildren(...keys.map(key=>new Option(monthLabel(key),key)));
+    const current = monthKey(getTodayDate());
+    monthSelect.value = keys.includes(current) ? current : keys[keys.length-1] || "";
+    days = allDays.filter(d=>monthKey(d.date)===monthSelect.value);
+    monthSelect.onchange = () => {
+        days = allDays.filter(d=>monthKey(d.date)===monthSelect.value);
+        state.selectedDay=0;
+        fillPeopleFilter();
+        if (![...elements.personFilter.options].some(o=>o.value===state.selectedPerson)) state.selectedPerson="";
+        restoreFilterValue();
+        const idx=getVisibleDays().findIndex(d=>d.date===getTodayDate());
+        if(idx>=0) state.selectedDay=idx;
+        render();
+    };
+}
 /* =========================================================
    STATE
 ========================================================= */
@@ -247,18 +276,16 @@ function getVisibleDays() {
 
         const personMatch =
             !state.selectedPerson ||
-            day.team.includes(
-                state.selectedPerson
-            );
+            [...day.team, ...kpFor(day)].includes(state.selectedPerson);
 
         const searchMatch =
             !search ||
-            day.team.some(person =>
+            [...day.team, ...kpFor(day)].some(person =>
                 person
                     .toLowerCase()
                     .includes(search)
             ) ||
-            day.duty
+            String(day.duty ?? "")
                 .toLowerCase()
                 .includes(search);
 
@@ -279,10 +306,11 @@ function fillPeopleFilter() {
         return;
     }
 
+    elements.personFilter.replaceChildren(new Option("Вибрати", ""));
     const people = [
         ...new Set(
             days.flatMap(
-                day => day.team
+                day => [...day.team, ...kpFor(day)]
             )
         )
     ].sort(
@@ -454,11 +482,22 @@ function renderGrid(
     const today =
         getTodayDate();
 
+    if (!visibleDays.length) { renderEmptyCalendar(); return; }
+    const first = days[0]?.date;
+    if (first) {
+        const [d,m,y]=first.split(".").map(Number);
+        const offset=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
+        html += '<div class="day-placeholder month-gap" aria-hidden="true"></div>'.repeat(offset);
+    }
+    let prevDay = 0;
     visibleDays.forEach(
         (
             day,
             index
         ) => {
+            const dateNumber = Number(day.date.split(".")[0]);
+            html += '<div class="day-placeholder month-gap" aria-hidden="true"></div>'.repeat(Math.max(0,dateNumber-prevDay-1));
+            prevDay = dateNumber;
 
             const selected =
                 state.selectedDay === index;
@@ -482,12 +521,13 @@ function renderGrid(
                     </span>
 
                     <div class="day-team">
-                        ${day.team.join(" • ")}
+                        ${day.team.map(escapeText).join(" • ")}
                     </div>
 
                     <span class="day-duty">
-                        ${day.duty}
+                        ${escapeText(day.duty) || "—"}
                     </span>
+                    <span class="day-kp">КП: ${kpText(day)}</span>
 
                 </button>
 
@@ -569,16 +609,17 @@ function renderList(
                             >
 
                                 <div class="list-item__date">
-                                    ${day.date}
+                                    ${escapeText(day.date)}
                                 </div>
 
                                 <div class="list-item__crew">
-                                    ${day.team.join(", ")}
+                                    ${day.team.map(escapeText).join(", ")}
                                 </div>
 
                                 <div class="list-item__duty">
-                                    ${day.duty}
+                                    ${escapeText(day.duty) || "—"}
                                 </div>
+                                <div class="list-item__kp">КП: ${kpText(day)}</div>
 
                             </button>
                         `;
@@ -746,11 +787,11 @@ function showDetails() {
         <div class="details-header">
 
             <h3>
-                ${day.date}
+                ${escapeText(day.date)}
             </h3>
 
             <p>
-                ${day.weekday}
+                ${escapeText(day.weekday)}
             </p>
 
         </div>
@@ -782,11 +823,15 @@ function showDetails() {
                     <div
                         class="duty-box__person"
                     >
-                        ${day.duty}
+                        ${escapeText(day.duty) || "—"}
                     </div>
 
                 </div>
 
+            </div>
+            <div class="details-section">
+                <span class="details-label">КП</span>
+                ${kpFor(day).length ? renderCrew(kpFor(day)) : '<p class="kp-empty">Не призначено</p>'}
             </div>
 
         </div>
@@ -811,14 +856,12 @@ function renderCrew(
 
                         <div class="avatar">
                             ${
-                                member.charAt(
-                                    0
-                                )
+                                escapeText(member.charAt(0))
                             }
                         </div>
 
                         <div class="member-name">
-                            ${member}
+                            ${escapeText(member)}
                         </div>
 
                     </div>
@@ -1174,12 +1217,15 @@ function rerender() {
         }
 
         restorePreferences();
-
+        initMonths();
         detectCurrentDay();
 
         fillPeopleFilter();
 
+        if (![...elements.personFilter.options].some(o=>o.value===state.selectedPerson)) state.selectedPerson="";
         restoreFilterValue();
+        const selectedToday=getVisibleDays().findIndex(d=>d.date===getTodayDate());
+        state.selectedDay=selectedToday>=0?selectedToday:0;
 
         applyTheme();
 
@@ -1214,7 +1260,7 @@ document.addEventListener(
         }
 
         if (
-            event.key === "Escape"
+            event.key === "Escape" && !document.body.classList.contains("locked")
         ) {
 
             resetFilters();
