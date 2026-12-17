@@ -17,7 +17,7 @@
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(sync).observe(track);
   track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}});
   function show(i){if(!files.length)return;index=(i+files.length)%files.length;full.src=src(index);full.alt=`Фото ${index+1}`;prev.disabled=next.disabled=files.length<2;}
-  function open(i,b){if(!dlg.showModal||dlg.open)return;opener=b;overflow=document.body.style.overflow;show(i);dlg.showModal();document.body.style.overflow='hidden';close.focus();}
+  function open(i,b){if(!dlg.showModal||dlg.open)return;opener=b;overflow=document.body.style.overflow;show(i);dlg.showModal();document.dispatchEvent(new Event('unit:gallery-open'));document.body.style.overflow='hidden';close.focus();}
   close.addEventListener('click',()=>dlg.close());prev.addEventListener('click',()=>show(index-1));next.addEventListener('click',()=>show(index+1));
   dlg.addEventListener('close',()=>{document.body.style.overflow=overflow;full.removeAttribute('src');opener?.focus({preventScroll:true});});
   dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));}});

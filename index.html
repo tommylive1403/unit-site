@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Собаки Шукаки — Підрозділ безпілотних систем</title>
@@ -76,7 +77,8 @@
 </style>
 <link rel="preload" href="fonts/UAFSans-Bold.ttf" as="font" type="font/ttf" crossorigin/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Собаки Шукаки", "url": "https://sobaki-shukaki.army/", "inLanguage": "uk"}</script>
-<script defer src="/analytics.js"></script>
+<link rel="stylesheet" href="/assets/analytics-consent.css">
+<script defer src="/analytics.js?v=ga4-v1"></script>
 <style id="rc3-contact-css">
 #developers .rc3-contact{max-width:860px;margin-inline:auto;background:linear-gradient(145deg,rgba(13,42,58,.88),rgba(7,16,24,.96));}
 #developers .panel__title{text-align:center;overflow-wrap:anywhere;}
@@ -446,6 +448,7 @@
       if (response.ok && data && data.ok === true) {
         form.reset();
         show('Звернення прийнято. Дякуємо!', 'success');
+        document.dispatchEvent(new Event('unit:contact-success'));
       } else if (response.status === 429) {
         show('Забагато запитів. Спробуйте трохи пізніше.', 'error');
       } else {
